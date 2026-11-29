@@ -13,7 +13,7 @@ import android.util.Log
  * system_server (OverlayBoot)
  *   └─ startServiceAsUser(ServiceDaemonService)
  *        └─ onCreate / onStartCommand → TestModeOverlay.restore()
- *             └─ WindowManager.addView(2003 / 2010 / 2015 依次回退)
+ *             └─ WindowManager.addView(Android 11+ 优先 2015，Android 10 优先 2003，逐级回退)
  * ```
  *
  * 自身也承担应用内守护：
