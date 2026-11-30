@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TySystemServices 特权权限白名单。
+    放置位置：/system/etc/permissions/privapp-permissions-com.android.ty.systemservices.xml
+    应用需预置到 /system/priv-app/ 下才会生效。
+-->
+<permissions>
+    <privapp-permissions package="com.android.ty.systemservices">
+        <permission name="android.permission.INSTALL_PACKAGES" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.STATUS_BAR" />
+        <permission name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+        <permission name="android.permission.DEVICE_POWER" />
+        <permission name="android.permission.REBOOT" />
+        <permission name="android.permission.REAL_GET_TASKS" />
+        <permission name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+    </privapp-permissions>
+</permissions>
