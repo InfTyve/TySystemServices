@@ -41,7 +41,9 @@
     <string name="expand">Expand</string>
     <string name="collapse">Collapse</string>
     <string name="title_preferences">Preferences</string>
+    
     <string name="title_lab">Lab</string>
+    <string name="title_settings">Settings</string>
 
     <!-- 状态卡 -->
     <string name="status_app_name">EI</string>

@@ -93,6 +93,7 @@
     <string name="expand">展开</string>
     <string name="collapse">收起</string>
     <string name="title_preferences">偏好设置</string>
+    <string name="title_settings">设置</string>
     <string name="title_lab">实验室</string>
     <string name="tip_lab">实验性Test</string>
     <string name="section_animation">动画演示</string>
