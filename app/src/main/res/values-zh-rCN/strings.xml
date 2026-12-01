@@ -141,7 +141,7 @@
 
     <!-- 开发调试页：开机向导检测开关 -->
     <string name="dev_setup_check_title">开机向导检测</string>
-    <string name="dev_setup_check_desc">检测 device_provisioned、user_setup_complete、setup_wizard_has_run，三者都为 0 时拉起 com.android.setup.MainActivity</string>
+    <string name="dev_setup_check_desc">检测 device_provisioned、user_setup_complete、setup_wizard_has_run，三者都为 0 时拉起 com.android.setup.MainActivity；setup_stop=1 时跳过全部检测并禁用 com.android.setup</string>
 
     <!-- ===== 补齐默认 strings 中存在、此前未翻译的条目 ===== -->
     <string name="messages_header">消息</string>
