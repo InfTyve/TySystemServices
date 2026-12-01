@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
@@ -47,6 +48,14 @@ object ServiceDaemon {
     /** 系统开机向导入口 */
     private const val SETUP_PACKAGE = "com.android.setup"
     private const val SETUP_ACTIVITY = "com.android.setup.MainActivity"
+
+    /**
+     * Settings.Global 里的停止标记。
+     *
+     * 为 1 时整条开机向导检测链作废：不再读三个标记、不拉起 SetupWizard，
+     * 直接把 [SETUP_PACKAGE] 禁用掉。
+     */
+    private const val KEY_SETUP_STOP = "setup_stop"
 
     /**
      * 启动 SetupWizard 前留给宿主的窗口期。
@@ -145,11 +154,17 @@ object ServiceDaemon {
      * - [Settings.Secure] 的 `setup_wizard_has_run`
      *
      * 读取失败一律按 0 处理（即视为未完成），与守护"宁可不误判已完成"的取向一致。
+     *
+     * `setup_stop=1` 时整个判定作废，直接返回 false（不再读三个标记）。
      */
     @JvmStatic
     fun isSetupWizardPending(context: Context): Boolean {
         if (!isSetupCheckEnabled(context)) {
             Log.d(TAG, "setup wizard check disabled")
+            return false
+        }
+        if (isSetupStopRequested(context)) {
+            Log.d(TAG, "setup_stop=1, setup wizard checks bypassed")
             return false
         }
         val cr = context.contentResolver
@@ -204,6 +219,54 @@ object ServiceDaemon {
         // 悬浮窗守护还开着才需要重排心跳；已关掉的话 stop() 已经取消闹钟了
         if (TestModeOverlay.isEnabled(app)) {
             schedule(app, HEARTBEAT_INTERVAL_MS)
+        }
+    }
+
+    /**
+     * 外部是否要求强制停止开机向导。
+     *
+     * 读 Settings.Global 的 `setup_stop`：值为 1 表示跳过全部检测，
+     * 不拉起 SetupWizard，并直接把 [SETUP_PACKAGE] 禁用。
+     * 读失败按 0 处理，即维持原有检测逻辑。
+     */
+    @JvmStatic
+    fun isSetupStopRequested(context: Context): Boolean =
+        readSetting {
+            Settings.Global.getInt(context.contentResolver, KEY_SETUP_STOP, 0)
+        } == 1
+
+    /**
+     * 禁用开机向导应用（幂等）。
+     *
+     * 已经处于禁用态时不再调用 `setApplicationEnabledSetting`，避免每次心跳
+     * 都触发一次组件状态广播。需要 CHANGE_COMPONENT_ENABLED_STATE 权限
+     * （signature|privileged，平台签名自动授予）。
+     *
+     * @return 调用后是否处于"已禁用"状态
+     */
+    @JvmStatic
+    fun disableSetupPackage(context: Context): Boolean {
+        val pm = context.packageManager
+        return try {
+            val info = pm.getApplicationInfo(SETUP_PACKAGE, 0)
+            if (!info.enabled) {
+                Log.d(TAG, "$SETUP_PACKAGE already disabled")
+                true
+            } else {
+                pm.setApplicationEnabledSetting(
+                    SETUP_PACKAGE,
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    0,
+                )
+                Log.i(TAG, "$SETUP_PACKAGE disabled because setup_stop=1")
+                true
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            Log.w(TAG, "$SETUP_PACKAGE not installed, nothing to disable")
+            false
+        } catch (t: Throwable) {
+            Log.w(TAG, "disable $SETUP_PACKAGE failed", t)
+            false
         }
     }
 
@@ -290,7 +353,12 @@ object ServiceDaemon {
     /**
      * 开机向导未完成时的处置入口。
      *
-     * 判定顺序（严格自上而下，前一档不满足才进入下一档）：
+     * 进入正式判定前有两道短路：
+     * - 检测开关关闭 → 直接退出，不读任何标记；
+     * - Settings.Global 的 `setup_stop=1` → 整条检测作废，不拉起 SetupWizard，
+     *   直接把 `com.android.setup` 禁用（幂等，可重复调用）。
+     *
+     * 之后按以下顺序判定（严格自上而下，前一档不满足才进入下一档）：
      * 1. 三标记不全为 0 → 已完成，清掉倒计时后退出；
      * 2. setup **已启动且在前台** → 一切正常，撤销倒计时并清零重启计数；
      * 3. setup **还没启动** → 拉起它；刚拉起过就等宽限期，**不重启**；
@@ -307,6 +375,23 @@ object ServiceDaemon {
      */
     @JvmStatic
     fun launchSetupWizardIfNeeded(context: Context): Boolean {
+        if (!isSetupCheckEnabled(context)) {
+            // 检测开关关闭：不做任何判定，顺手清掉可能残留的倒计时与计数
+            clearMonitor(context)
+            resetRebootState(context)
+            return false
+        }
+
+        // setup_stop=1：整条检测链作废——三个标记一律不读，不拉起 SetupWizard，
+        // 直接禁用 Setup 应用。禁用是幂等的，后续心跳只是确认状态。
+        if (isSetupStopRequested(context)) {
+            Log.i(TAG, "setup_stop=1, bypassing all checks and disabling $SETUP_PACKAGE")
+            clearMonitor(context)
+            resetRebootState(context)
+            disableSetupPackage(context)
+            return false
+        }
+
         if (!isSetupWizardPending(context)) {
             // 设备已完成初始化，残留的倒计时与计数一并清掉
             clearMonitor(context)
