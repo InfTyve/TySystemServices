@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 13+ 的「应用程式語言」清單。
+    必须与 res/values* 实际存在的语言保持一致：
+      values           → en（默认回退）
+      values-zh-rCN    → zh-CN
+      values-zh-rTW    → zh-TW
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="zh-CN" />
+    <locale android:name="zh-TW" />
+</locale-config>

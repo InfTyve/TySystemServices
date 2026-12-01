@@ -310,4 +310,6 @@
     <string name="pref_slider_summary">拖动滑块调整数值</string>
     <string name="about_info_title">关于TeYun-Mig</string>
     <string name="about_info_summary">系统开发者</string>
+
+    <string name="title_activity_about2">关于</string>
 </resources>

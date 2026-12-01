@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ty系統服務</string>
+    <string name="app_title">系統服務設定</string>
+    <string name="summary">開啟系統服務設定</string>
+    <string name="theme_customization_device_default">裝置預設</string>
+    <string name="theme_customization_category">Open</string>
+    <string name="theme_customization_accent_color_title">強調色</string>
+    <string name="theme_customization_font_title">字型</string>
+    <string name="theme_customization_icon_shape_title">圖示形狀</string>
+    <string name="enable_setup">啟用 Setup</string>
+    <string name="tysystem_project">專案</string>
+    <string name="link_open_failed">沒有可以開啟此連結的應用程式</string>
+    <!-- AboutScreen 功能卡片（佔位，可隨意替換） -->
+    <string name="about_card_terminal_title">終端機</string>
+    <string name="about_card_terminal_desc">內建互動式終端機</string>
+    <string name="about_card_aod_title">螢幕常亮</string>
+    <string name="about_card_aod_desc">休眠版面與點擊喚醒</string>
+    <string name="about_card_security_title">安全性</string>
+    <string name="about_card_security_desc">休眠與鎖定螢幕相關開關</string>
+    <string name="about_card_contributors_title">貢獻者</string>
+    <string name="about_card_contributors_desc">專案背後的幕後名單</string>
+    <string name="overlay_open">切換 Overlay</string>
+    <!-- Preference Titles -->
+    <string name="messages_header">訊息</string>
+    <string name="sync_header">同步</string>
+
+    <!-- Messages Preferences -->
+    <string name="signature_title">你的簽名</string>
+    <string name="reply_title">預設回覆方式</string>
+
+    <!-- Sync Preferences -->
+    <string name="sync_title">定期同步郵件</string>
+    <string name="attachment_title">下載收到的附件</string>
+    <string name="attachment_summary_on">自動下載收到的郵件附件</string>
+    <string name="attachment_summary_off">僅在手動要求時下載附件</string>
+    <string name="title_activity_settings_compose">設定（Compose）</string>
+
+    <!-- 通用 -->
+    <string name="back">返回</string>
+    <string name="expand">展開</string>
+    <string name="collapse">收合</string>
+    <string name="title_preferences">偏好設定</string>
+    <string name="title_lab">實驗室</string>
+    <string name="title_settings">設定</string>
+
+    <!-- 狀態卡 -->
+    <string name="status_app_name">EI</string>
+    <string name="status_version">預發行</string>
+
+    <!-- 提示卡 -->
+    <string name="tip_default">Hello World</string>
+    <string name="tip_lab">實驗性測試</string>
+
+    <!-- 分組標題 -->
+    <string name="section_personalization">個人化</string>
+    <string name="section_basic">基本</string>
+    <string name="section_animation">動畫示範</string>
+    <string name="section_module">模組</string>
+
+    <!-- 個人化分組 -->
+    <string name="theme_settings">主題設定</string>
+    <string name="theme_settings_desc">深色 / 淺色 / 跟隨系統</string>
+    <string name="installer_settings">安裝器設定</string>
+    <string name="installer_settings_desc">安裝模式、簽章等</string>
+    <string name="uninstaller_settings">解除安裝器設定</string>
+    <string name="uninstaller_settings_desc">解除安裝選項</string>
+    <string name="lab">實驗室</string>
+    <string name="lab_desc">實驗性功能</string>
+    <string name="preference">偏好設定</string>
+    <string name="preference_desc">待完成</string>
+
+    <!-- 基本分組 -->
+    <string name="network_settings">網路設定</string>
+    <string name="network_settings_desc">允許連線下載資源</string>
+    <string name="disable_adb_verify">停用 ADB 安裝驗證</string>
+    <string name="disable_adb_verify_desc">禁止安裝掃描（Play 保護機制等）</string>
+    <string name="ignore_battery">忽略電池最佳化</string>
+    <string name="ignore_battery_desc">背景安裝不受系統限制</string>
+    <string name="hide_launcher_icon">隱藏啟動器圖示</string>
+    <string name="hide_launcher_icon_desc">從桌面隱藏應用程式入口</string>
+
+    <!-- 進階選項 -->
+    <string name="advanced_options">進階選項</string>
+    <string name="advanced_options_hint">點擊展開 / 收合</string>
+    <string name="advanced_options_desc">點擊展開 / 收合，圓角平滑過渡</string>
+    <string name="expanded_item">展開的子項目</string>
+    <string name="expanded_item_desc">這是展開後顯示的內容</string>
+
+    <!-- 醒目卡片 -->
+    <string name="ripple_highlight">點按波紋醒目提示</string>
+    <string name="ripple_highlight_desc">按住並拖曳可看到 RuntimeShader 醒目提示跟隨手指</string>
+
+    <!-- 實驗室 -->
+    <string name="module_flash">模組刷寫</string>
+    <string name="module_flash_desc">開啟後選擇 Root 實作</string>
+    <string name="root_implementation">Root 實作</string>
+    <string name="root_magisk">Magisk</string>
+    <string name="root_kernelsu">KernelSU</string>
+    <string name="root_apatch">APatch</string>
+
+    <!-- 大標題樣式 -->
+    <string name="big_title_one">平滑過渡</string>
+    <string name="big_title_two">漸變消失</string>
+    <string name="big_title_original">原頂部列</string>
+    <string name="big_title_style">Preference 大標題切換</string>
+    <string name="main_big_title_style">Compose 大標題切換</string>
+    <string name="main_big_title_desc">Compose 大標題切換</string>
+    <string name="main_big_title_one">平滑過渡</string>
+    <string name="main_big_title_two">漸變消失</string>
+
+    <!-- preferences.xml -->
+    <string name="category_visual">視覺開關</string>
+    <string name="liquid_glass_bg">液態玻璃背景</string>
+    <string name="liquid_glass_bg_desc">卡片使用流體動畫 + 半透明模糊</string>
+    <string name="secure_mode">安全模式</string>
+    <string name="secure_mode_desc">安裝前進行簽章與來源驗證</string>
+    <string name="pref_hello">你好</string>
+    <string name="pref_test">測試</string>
+    <string name="pref_system">系統</string>
+    <string name="current_value_format">目前：%s</string>
+
+    <!-- 主題模式選項 -->
+    <string name="theme_mode_follow_system">跟隨系統</string>
+    <string name="theme_mode_light">淺色模式</string>
+    <string name="theme_mode_dark">深色模式</string>
+
+    <!-- 下拉式選單版本開關 -->
+    <string name="dropdown_popup_new">新下拉式選單</string>
+    <string name="dropdown_popup_new_desc">開啟後使用可捲動的新版下拉式選單，關閉則使用舊版</string>
+    <string name="overlay_dropdown_switch">Overlay 選擇器使用下拉式選單</string>
+    <string name="overlay_dropdown_switch_desc">開啟使用 ComposeDropDownMenuPreference，關閉使用 ComposeListPreference</string>
+    <string name="compose_settings">設定</string>
+    <string name="status_bar_settings">狀態列</string>
+    <string name="navigation_bar_settings">導覽列</string>
+    <string name="stop_status_title">禁止下拉狀態列</string>
+    <string name="stop_status_summary">封鎖通知列與快速設定的下拉手勢，重新開機後自動恢復</string>
+    <string name="audio_control_title">音訊控制</string>
+    <string name="audio_control_summary">寫入 Settings.Global 的 audio_control：開啟為 1，關閉為 0</string>
+    <!-- Settings.Global Butter_set -->
+    <string name="butter_set_title">電池橫向</string>
+    <string name="butter_set_summary">寫入 Settings.Global 的 Butter_set：開啟為 1，關閉為 0</string>
+    <string name="security_title">安全性設定</string>
+    <string name="security_summary">控制休眠顯示（Doze）相關的安全性設定</string>
+    <string name="security_doze_enabled_title">休眠顯示</string>
+    <string name="security_doze_enabled_summary">寫入 Settings.Secure 的 doze_enabled：開啟為 1，關閉為 0</string>
+    <string name="security_doze_always_on_title">螢幕常亮</string>
+    <string name="security_doze_always_on_summary">寫入 Settings.Secure 的 doze_always_on：開啟為 1，關閉為 0</string>
+    <!-- 開關通用回饋，%1$s = 項目標題 -->
+    <string name="pref_switch_on">%1$s 已開啟</string>
+    <string name="pref_switch_off">%1$s 已關閉</string>
+    <string name="pref_switch_failed">%1$s 設定失敗</string>
+    <string name="pref_switch_failed_reason">%1$s 設定失敗：%2$s</string>
+    <string name="pref_enable_pkg_ok">已啟用 %1$s</string>
+    <string name="pref_enable_pkg_failed">啟用失敗：%1$s</string>
+    <string name="expressive_seekbar_title">Expressive 滑桿</string>
+    <string name="expressive_seekbar_desc">拖曳以調整數值</string>
+    <string name="seek_mode_coarse">粗略</string>
+    <string name="seek_mode_normal">標準</string>
+    <string name="seek_mode_fine">精細</string>
+    <string name="seek_mode_title">滑桿刻度</string>
+
+    <string name="about">關於 TeYun</string>
+
+    <!-- 移植元件 -->
+    <string name="section_ported">移植元件</string>
+    <string name="ported_switch_title">開關</string>
+    <string name="ported_switch_desc">整張卡片可點，右側開關連動</string>
+    <string name="ported_enum_title">列舉單選</string>
+    <string name="ported_enum_desc">FlowRow 自動換行</string>
+    <string name="ported_slider_title">整數滑桿</string>
+    <string name="ported_slider_desc">點擊右側數值可精確輸入</string>
+    <string name="ported_input_title">文字輸入</string>
+    <string name="ported_input_desc">單行限制，Enter 不換行</string>
+    <string name="ported_list_title">清單單選</string>
+    <string name="ported_list_desc">展開後點選並自動收合</string>
+    <string name="ported_multi_title">清單多選</string>
+    <string name="ported_multi_desc">勾選狀態即時回寫</string>
+    <string name="ported_id_title">ID 清單</string>
+    <string name="ported_id_desc">IDItem(id, title) 資料</string>
+
+    <!-- 開發偵錯頁 -->
+    <string name="dev_title">開發偵錯</string>
+    <string name="contributors_title">貢獻者</string>
+    <string name="dev_test_mode_title">TestMode 懸浮視窗</string>
+    <string name="dev_test_mode_desc">置於所有應用程式之上，僅作狀態指示，不攔截觸控</string>
+    <string name="dev_overlay_permission_hint">未取得 INTERNAL_SYSTEM_WINDOW 權限。此浮層使用系統視窗層級，需要平台簽章的系統應用程式</string>
+    <string name="dev_title_test_mode">開發人員偵錯模式 \n By TeYun</string>
+
+    <!-- TestMode 浮層 -->
+    <string name="dev_test_mode_overlay">開發偵錯模式 \n By TeYun</string>
+    <string name="dev_preview_overlay">預覽開發階段</string>
+    <string name="dev_preview_overlay_en">Dev Preview</string>
+
+    <!-- 開發偵錯頁：開機精靈偵測 -->
+    <string name="dev_setup_check_title">開機精靈偵測</string>
+    <string name="dev_setup_check_desc">偵測 device_provisioned、user_setup_complete、setup_wizard_has_run，三者皆為 0 時拉起 com.android.setup.MainActivity</string>
+
+
+    <!-- ===== 從程式碼 / XML 中擷取的硬編碼文案 ===== -->
+
+    <!-- preferences.xml（原硬編碼中文） -->
+    <string name="pref_category_personalization">個人化</string>
+    <string name="pref_use_blur_title">毛玻璃效果</string>
+    <string name="pref_use_blur_summary">狀態卡使用半透明流體背景</string>
+    <string name="pref_category_general">一般</string>
+    <string name="pref_reply_action_title">預設回覆方式</string>
+    <string name="pref_signature_title">簽名</string>
+    <string name="pref_resolution_summary">1145: %1$s</string>
+    <string name="pref_about_title">關於</string>
+    <string name="pref_about_summary">檢視版本資訊</string>
+    <string name="pref_multi_select_title">多選範例</string>
+    <string name="pref_multi_select_summary">點擊選擇多個選項</string>
+    <string name="pref_category_advanced">進階</string>
+
+    <!-- kt_preference.xml -->
+    <string name="kt_clear_cache_title">清除快取</string>
+    <string name="kt_clear_cache_summary">點擊清除快取</string>
+    <string name="kt_category_developer">開發選項</string>
+    <string name="kt_experimental_title">實驗性功能</string>
+    <string name="kt_dev_mode_title">開發模式</string>
+    <string name="kt_expandable_title">可摺疊卡片</string>
+    <string name="kt_expandable_content_title">摺疊卡片內容</string>
+    <string name="kt_expandable_content_summary">由 app:otitle / app:osummary 提供</string>
+
+    <!-- 多選範例陣列 -->
+    <string name="demo_multi_entry_1">選項一</string>
+    <string name="demo_multi_entry_2">選項二</string>
+    <string name="demo_multi_entry_3">選項三</string>
+    <string name="demo_multi_entry_4">選項四</string>
+
+    <!-- 移植元件示範資料 -->
+    <string name="demo_option_a_title">選項 A</string>
+    <string name="demo_option_a_summary">第一項說明</string>
+    <string name="demo_option_b_title">選項 B</string>
+    <string name="demo_option_b_summary">第二項說明</string>
+    <string name="demo_option_c_title">選項 C</string>
+    <string name="demo_option_c_summary">第三項說明</string>
+    <string name="demo_id_item_1">項目一</string>
+    <string name="demo_id_item_2">項目二</string>
+    <string name="demo_id_item_3">項目三</string>
+    <string name="demo_current_mode">目前：%1$s</string>
+    <string name="demo_selected_count">已選 %1$d 項</string>
+
+    <!-- TestScreen -->
+    <string name="test_section_all_enabled">全部啟用</string>
+    <string name="test_mode_compact">緊湊</string>
+    <string name="test_mode_standard">標準</string>
+    <string name="test_mode_expanded">擴充</string>
+    <string name="test_demo_enum_title">列舉單選</string>
+    <string name="test_demo_enum_desc">FlowRow 自動換行</string>
+    <string name="test_demo_slider_title">整數滑桿</string>
+    <string name="test_demo_slider_desc">點擊右側數值可精確輸入</string>
+    <string name="test_demo_input_title">文字輸入</string>
+    <string name="test_demo_input_desc">單行限制</string>
+    <string name="test_demo_list_title">清單單選</string>
+    <string name="test_demo_list_desc">展開後點選並收合</string>
+    <string name="test_demo_disabled_title">停用狀態</string>
+    <string name="test_demo_disabled_desc">enabled = false</string>
+
+    <!-- Contributors -->
+    <string name="contributor_role_maintainer">專案維護</string>
+    <string name="contributor_summary_maintainer">系統修改、服務新增、想法實作、專案測試</string>
+    <string name="contributor_role_supporter">專案支援</string>
+    <string name="contributor_summary_supporter">...光速內建 (OvO)</string>
+    <string name="contributor_role_reference">參考對象（開源的）</string>
+    <string name="contributor_summary_reference">專案大部分功能都是取自這裡</string>
+    <string name="contributor_role_assistant">輔助</string>
+    <string name="contributor_summary_assistant">專案開發、Smali 修改</string>
+
+    <!-- 開發偵錯頁：連點解鎖 -->
+    <string name="dev_unlock_remaining_taps">還需點擊 %1$d 次才能進入開發偵錯</string>
+    <string name="dev_unlock_dialog_title">開發偵錯</string>
+    <string name="dev_unlock_dialog_message">請輸入密碼後繼續。</string>
+    <string name="dev_unlock_password_label">密碼</string>
+    <string name="dev_unlock_password_error">密碼錯誤，請重試</string>
+    <string name="dev_unlock_confirm">解鎖</string>
+    <string name="dev_unlock_cancel">取消</string>
+    <string name="dev_unlock_show_password">顯示密碼</string>
+    <string name="dev_unlock_hide_password">隱藏密碼</string>
+
+    <!-- 開發偵錯頁：入口校驗 -->
+    <string name="dev_denied">請從設定首頁進入開發偵錯</string>
+
+    <!-- Snackbar：確定按鈕 -->
+    <string name="snackbar_confirm">確定</string>
+
+    <!-- 休眠顯示（AOD） -->
+    <string name="aod_battery">%1$d%%</string>
+    <string name="aod_battery_charging">%1$d%% · 充電中</string>
+    <string name="aod_hint_tap_unlock">輕觸解鎖</string>
+
+    <!-- 貢獻者雲（複刻 LineageParts） -->
+    <string name="contributors_cloud_title">貢獻者雲</string>
+    <string name="contributors_cloud_search_hint">搜尋姓名或使用者名稱</string>
+    <string name="contributors_cloud_clear">清除</string>
+    <string name="contributors_cloud_reset">重設檢視</string>
+    <string name="contributors_cloud_locate">定位</string>
+    <string name="contributors_cloud_close">關閉</string>
+    <string name="contributors_cloud_loading">正在產生雲圖…</string>
+    <string name="contributors_cloud_failed">貢獻者資料庫無法使用</string>
+    <string name="contributors_cloud_not_found">貢獻者資料庫裡沒有「%1$s」</string>
+    <string name="contributors_cloud_commits">%1$s 次提交</string>
+    <string name="contributors_cloud_stats_title">關於這張雲圖</string>
+    <string name="contributors_cloud_stats_message">貢獻者：%1$s\n提交數：%2$s\n資料更新：%3$s</string>
+
+    <!-- 終端機 -->
+    <string name="termux_app_name">終端機</string>
+    <string name="termux_launcher_title">桌面顯示終端機入口</string>
+    <string name="termux_launcher_desc">在桌面顯示 Terminal 圖示，關閉則隱藏</string>
+    <string name="termux_launcher_hidden">已從桌面隱藏</string>
+    <string name="termux_launcher_disabled">終端機桌面入口已關閉</string>
+    <string name="termux_session_name">工作階段 %1$d</string>
+    <string name="termux_menu_new_session">新增工作階段</string>
+    <string name="termux_menu_close_session">關閉工作階段</string>
+    <string name="termux_menu_settings">設定</string>
+    <string name="termux_settings_title">終端機設定</string>
+    <string name="termux_pref_volume_key">音量鍵功能</string>
+    <string name="termux_pref_volume_key_summary">使用音量鍵捲動終端機</string>
+    <string name="termux_pref_fullscreen">全螢幕模式</string>
+    <string name="termux_pref_fullscreen_summary">使用終端機時隱藏狀態列</string>
+    <string name="termux_pref_orientation">螢幕方向</string>
+    <string name="termux_pref_font_size">字型大小</string>
+    <string name="termux_pref_colors">配色</string>
+    <string name="termux_orientation_automatic">自動</string>
+    <string name="termux_orientation_portrait">直向</string>
+    <string name="termux_orientation_landscape">橫向</string>
+    <string name="termux_color_white_on_black">黑底白字</string>
+    <string name="termux_color_black_on_white">白底黑字</string>
+    <string name="termux_color_green_on_black">黑底綠字</string>
+    <string name="termux_session_ended">工作階段已結束</string>
+    <string name="termux_press_back_again">再按一次結束</string>
+    <string name="termux_pref_category_ui">介面</string>
+    <string name="termux_pref_category_display">顯示</string>
+    <string name="copy_text">複製</string>
+    <string name="paste_text">貼上</string>
+    <string name="text_selection_more">更多…</string>
+    <string name="title_activity_about2">關於</string>
+    <string name="pref_slider_title">滑桿範例</string>
+    <string name="pref_slider_summary">拖曳滑桿調整數值</string>
+    <string name="about_info_title">關於 TeYun-Mig</string>
+    <string name="about_info_summary">系統開發者</string>
+</resources>
