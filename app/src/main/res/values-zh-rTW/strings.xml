@@ -340,4 +340,6 @@
     <string name="pref_slider_summary">拖曳滑桿調整數值</string>
     <string name="about_info_title">關於 TeYun-Mig</string>
     <string name="about_info_summary">系統開發者</string>
+    <string name="stop_title">停用導引</string>
+    <string name="stop_summary">停用導引應用</string>
 </resources>

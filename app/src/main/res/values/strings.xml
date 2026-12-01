@@ -367,4 +367,6 @@
     <string name="pref_slider_summary">Drag the handle to change the value</string>
     <string name="about_info_title">About TeYun</string>
     <string name="about_info_summary">System Developer</string>
+    <string name="stop_title">Stop Setup</string>
+    <string name="stop_summary">Stop Setup App</string>
 </resources>

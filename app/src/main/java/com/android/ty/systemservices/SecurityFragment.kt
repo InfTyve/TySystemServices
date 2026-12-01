@@ -25,6 +25,7 @@ class SecurityFragment : BasePreferenceFragment() {
         setPreferencesFromResource(R.xml.security_preferences, rootKey)
         appContext = requireContext().applicationContext
 
+        bindSecureSwitch(KEY_SETUP_STOP)
         bindSecureSwitch(KEY_DOZE_ENABLED)
         bindSecureSwitch(KEY_DOZE_ALWAYS_ON)
     }
@@ -37,6 +38,7 @@ class SecurityFragment : BasePreferenceFragment() {
     override fun onResume() {
         super.onResume()
         // 处理外部修改：进页面时按 Settings.Secure 实际值回填
+        syncSecureSwitch(KEY_SETUP_STOP)
         syncSecureSwitch(KEY_DOZE_ENABLED)
         syncSecureSwitch(KEY_DOZE_ALWAYS_ON)
     }
@@ -116,5 +118,7 @@ class SecurityFragment : BasePreferenceFragment() {
 
         /** Settings.Secure.DOZE_ALWAYS_ON */
         const val KEY_DOZE_ALWAYS_ON = "doze_always_on"
+        
+        const val KEY_SETUP_STOP = "setup_stop"
     }
 }
