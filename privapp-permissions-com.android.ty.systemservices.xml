@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    TySystemServices 特权权限白名单。
-    放置位置：/system/etc/permissions/privapp-permissions-com.android.ty.systemservices.xml
-    应用需预置到 /system/priv-app/ 下才会生效。
--->
 <permissions>
     <privapp-permissions package="com.android.ty.systemservices">
         <permission name="android.permission.INSTALL_PACKAGES" />
