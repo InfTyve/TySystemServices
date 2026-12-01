@@ -102,6 +102,9 @@
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.homepage" />
             <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="top_level_system_info_category" />
+            <meta-data
                 android:name="com.android.settings.title"
                 android:resource="@string/app_title" />
             <meta-data
@@ -128,6 +131,9 @@
             <meta-data
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.my_device_info" />
+            <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="device_identifiers_category" />
             <meta-data
                 android:name="com.android.settings.title"
                 android:resource="@string/about_info_title" />
@@ -232,6 +238,9 @@
             <meta-data
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.my_device_info" />
+            <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="basic_info_category" />
             <meta-data
                 android:name="com.android.settings.title"
                 android:resource="@string/contributors_title" />

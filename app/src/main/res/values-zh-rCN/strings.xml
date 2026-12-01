@@ -93,6 +93,7 @@
     <string name="expand">展开</string>
     <string name="collapse">收起</string>
     <string name="title_preferences">偏好设置</string>
+    <string name="title_settings">设置</string>
     <string name="title_lab">实验室</string>
     <string name="tip_lab">实验性Test</string>
     <string name="section_animation">动画演示</string>
@@ -309,4 +310,6 @@
     <string name="pref_slider_summary">拖动滑块调整数值</string>
     <string name="about_info_title">关于TeYun-Mig</string>
     <string name="about_info_summary">系统开发者</string>
+
+    <string name="title_activity_about2">关于</string>
 </resources>

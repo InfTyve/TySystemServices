@@ -20,7 +20,7 @@ class MingActivity : CollapsingToolbarBaseActivity(TitleStyle.MAIN) {
 
         // 根据是否从本应用其它页面进入，决定返回按钮显隐
         setBackButton(BackButtonHelper.isFromOwnActivity(this))
-        setLargeTitle(R.string.title_preferences)
+        setLargeTitle(R.string.title_settings)
 
         // 主页内容：ComposeView 放进 content_frame（无 Scaffold/TopAppBar，头部由基类承载）
         val contentFrame = findViewById<FrameLayout>(R.id.content_frame)

@@ -21,30 +21,29 @@ import com.android.ty.systemservices.R
  *
  * ## 只走系统层级，不申请「显示在其他应用上层」
  *
- * 窗口类型固定使用系统窗口，三类候选按 2003 → 2010 → 2015 逐个尝试：
+ * 窗口类型统一按 2015 → 2010 → 2003 逐级回退：
  *
- * - 2003（TYPE_SYSTEM_ALERT）：常规系统提示层；
- * - 2010（TYPE_SYSTEM_ERROR）：层级更高；
- * - 2015（TYPE_SECURE_SYSTEM_OVERLAY）：层级最高（Android 10 为 31 / Android 12 为 33，
- *   高于通知面板 17/19、导航栏 23/24），且不受 appop 约束。
+ * - 2015（TYPE_SECURE_SYSTEM_OVERLAY，@hide 常量）：首选，层级最高（31 / 33），appOp 为 `OP_NONE`；
+ * - 2010（TYPE_SYSTEM_ERROR）：层级 26 / 27，但受 `SYSTEM_ALERT_WINDOW` appop 约束；
+ * - 2003（TYPE_SYSTEM_ALERT）：层级 13，只作最后兜底，压不住状态栏 / 通知面板（17 / 19）。
+ *
+ * 2014（TYPE_STATUS_BAR_PANEL）不在候选里：从 Android 11（R）起
+ * `DisplayPolicy.validateAddingWindowLw()` 对它返回 `ADD_INVALID_TYPE`，addView 必失败。
  *
  * WMS 对它们的校验项都是 `INTERNAL_SYSTEM_WINDOW`——signature 级权限，
  * 平台签名的系统应用在安装时就被授予，开机、重启、覆盖安装都不会丢，
  * 也不会出现在「特殊应用权限 → 显示在其他应用之上」列表里。
  *
- * ## 为什么前两个可能挂上却看不见
+ * ## 为什么 2003 / 2010 可能挂上却看不见
  *
- * 2003 / 2010 都属于 WMS 的 `isSystemAlertWindowType()`，窗口可见性额外绑在
+ * 这两个都属于 WMS 的 `isSystemAlertWindowType()`，窗口可见性额外绑在
  * `SYSTEM_ALERT_WINDOW` 这个 appop 上：`WindowState.initAppOpsState()` 读到 op
  * 不是 ALLOWED/DEFAULT 就 `setAppOpVisibilityLw(false)` 直接 `hide()`。
  * 结果是 addView 成功、`mHasSurface=true`，但 `isVisible=false`、屏幕上看不到。
  * 所以这两个类型在用之前先查 appop，不允许就直接跳过。
  *
- * 2015 不是 alert 类型，`checkAddPermission` 给它的 appOp 是 `OP_NONE`，
- * 不经过 appop，是前两个都不可用时的兜底。
- *
- * 2014（TYPE_STATUS_BAR_PANEL）不在候选里：Android 12 起
- * `DisplayPolicy.validateAddingWindowLw()` 对它返回 `ADD_INVALID_TYPE`，addView 必失败。
+ * 2015 不是 alert 类型，只受 `INTERNAL_SYSTEM_WINDOW` 约束，没有 appop 限制；
+ * 若某个 ROM 连它也限制，`addView` 会抛异常，回退链自动退到下一个类型。
  *
  * 不抢占焦点、不拦截触摸，只作为状态指示。
  *
@@ -76,15 +75,16 @@ object TestModeOverlay {
     private val overlayViews = mutableListOf<View>()
 
     /**
-     * 窗口类型候选，按顺序尝试：2003 → 2010 → 2015。
+     * 窗口类型候选，所有系统版本统一 2015 → 2010 → 2003。
      *
-     * 2014（TYPE_STATUS_BAR_PANEL）不在列表里：Android 12 起
-     * `DisplayPolicy.validateAddingWindowLw()` 对它返回 `ADD_INVALID_TYPE`，addView 必失败。
+     * 2015 层级最高（31 / 33）且不绑 appop，首选；
+     * 2010 层级 26 / 27 但受 SYSTEM_ALERT_WINDOW appop 约束；
+     * 2003 层级 13，只作最后兜底。
      */
     private val windowTypeCandidates = intArrayOf(
-        WindowManager.LayoutParams.TYPE_SYSTEM_ALERT, // 2003
-        WindowManager.LayoutParams.TYPE_SYSTEM_ERROR, // 2010
         2015, // TYPE_SECURE_SYSTEM_OVERLAY，@hide 常量，公开 SDK 里取不到
+        WindowManager.LayoutParams.TYPE_SYSTEM_ERROR, // 2010
+        WindowManager.LayoutParams.TYPE_SYSTEM_ALERT, // 2003
     )
 
     /** 当前实际生效的窗口类型，全部候选都不可用时保留初始值 */
@@ -172,20 +172,15 @@ object TestModeOverlay {
     /**
      * 当前浮层的诊断信息，开发调试页直接展示。
      *
-     * `views=2/2` 是实际挂载的窗口数；`type` 是加窗用的层级；
-     * `sysPerm` 是 INTERNAL_SYSTEM_WINDOW 是否授予；
-     * `shown` / `size` 是客户端侧看到的可见性与尺寸，用来区分「窗口没合成」和「视图本身是 0×0」。
+     * `views=2/2` 是实际挂载的窗口数；`type` 是实际生效的类型；
+     * `sysPerm` 是 INTERNAL_SYSTEM_WINDOW 是否授予。
      */
     @JvmStatic
     fun diagnostic(context: Context): String {
         val app = context.applicationContext
-        val shown = overlayViews.count { it.isShown }
-        val sizes = overlayViews.joinToString("/") { "${it.width}x${it.height}" }
         return "views=${overlayViews.size}/$OVERLAY_COUNT" +
             " type=$activeType" +
-            " sysPerm=${hasSystemWindowPermission(app)}" +
-            " shown=$shown/${overlayViews.size}" +
-            " size=$sizes"
+            " sysPerm=${hasSystemWindowPermission(app)}"
     }
 
     /** 这些类型的可见性还受 SYSTEM_ALERT_WINDOW appop 控制，挂上也未必看得见 */
@@ -207,6 +202,15 @@ object TestModeOverlay {
         return mode == AppOpsManager.MODE_ALLOWED || mode == AppOpsManager.MODE_DEFAULT
     }
 
+    /**
+     * 用之前先确认这个类型在这台机器上没被限制：
+     * 必需要有 INTERNAL_SYSTEM_WINDOW；2003 / 2010 还要 appop 允许，
+     * 否则窗口会被 WMS 隐藏。ROM 自己的额外限制只能靠 addView 抛异常发现。
+     */
+    private fun canUseWindowType(context: Context, type: Int): Boolean =
+        hasSystemWindowPermission(context) &&
+            (!isAppOpGatedType(type) || isAlertAppOpAllowed(context))
+
     private fun show(context: Context): Boolean {
         // 完整挂上过就直接返回；只挂上一半（某次 addView 失败）则清掉重建，
         // 避免"永远少一个浮层"且后续 show 都直接返回 true
@@ -215,8 +219,8 @@ object TestModeOverlay {
 
         val wm = context.getSystemService(WindowManager::class.java) ?: return false
         for (type in windowTypeCandidates) {
-            if (isAppOpGatedType(type) && !isAlertAppOpAllowed(context)) {
-                Log.w(TAG, "skip window type $type: SYSTEM_ALERT_WINDOW not allowed")
+            if (!canUseWindowType(context, type)) {
+                Log.w(TAG, "skip window type $type: restricted or SYSTEM_ALERT_WINDOW not allowed")
                 continue
             }
             if (addWindows(wm, context, type)) {
