@@ -15,5 +15,11 @@
         android:title="@string/security_doze_always_on_title"
         android:summary="@string/security_doze_always_on_summary"
         android:defaultValue="false" />
+    
+    <com.android.ty.systemservices.compose.ui.preference.ComposeSwitchPreference
+        android:key="setup_stop"
+        android:title="@string/stop_title"
+        android:summary="@string/stop_summary"
+        android:defaultValue="false" />
 
 </androidx.preference.PreferenceScreen>

@@ -312,4 +312,6 @@
     <string name="about_info_summary">系统开发者</string>
 
     <string name="title_activity_about2">关于</string>
+    <string name="stop_title">停止引导</string>
+    <string name="stop_summary">停止引导应用</string>
 </resources>
