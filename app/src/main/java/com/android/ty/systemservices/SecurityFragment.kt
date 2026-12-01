@@ -13,8 +13,9 @@ import com.android.ty.systemservices.compose.ui.preference.BasePreferenceFragmen
 /**
  * 安全设置页。
  *
- * 只做一件事：把两个 doze 相关的 Settings.Secure 开关暴露出来。
- * 状态以 Settings.Secure 为准，Preference 自身不持久化（setPersistent(false)），
+ * 只做一件事：把两个 doze 相关的 Settings.Secure 开关和 setup_stop 开关暴露出来。
+ * setup_stop 走 Settings.Global，与守护端 ServiceDaemon.isSetupStopRequested 的读取侧一致。
+ * 状态以 Settings 为准，Preference 自身不持久化（setPersistent(false)），
  * 这样从别处（adb / 系统设置 / RRO）改动后回到本页能立刻看到最新值。
  */
 class SecurityFragment : BasePreferenceFragment() {
@@ -25,9 +26,9 @@ class SecurityFragment : BasePreferenceFragment() {
         setPreferencesFromResource(R.xml.security_preferences, rootKey)
         appContext = requireContext().applicationContext
 
-        bindSecureSwitch(KEY_SETUP_STOP)
-        bindSecureSwitch(KEY_DOZE_ENABLED)
-        bindSecureSwitch(KEY_DOZE_ALWAYS_ON)
+        bindSwitch(KEY_SETUP_STOP, global = true)
+        bindSwitch(KEY_DOZE_ENABLED, global = false)
+        bindSwitch(KEY_DOZE_ALWAYS_ON, global = false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -37,25 +38,21 @@ class SecurityFragment : BasePreferenceFragment() {
 
     override fun onResume() {
         super.onResume()
-        // 处理外部修改：进页面时按 Settings.Secure 实际值回填
-        syncSecureSwitch(KEY_SETUP_STOP)
-        syncSecureSwitch(KEY_DOZE_ENABLED)
-        syncSecureSwitch(KEY_DOZE_ALWAYS_ON)
+        // 处理外部修改：进页面时按 Settings 实际值回填
+        syncSwitch(KEY_SETUP_STOP, global = true)
+        syncSwitch(KEY_DOZE_ENABLED, global = false)
+        syncSwitch(KEY_DOZE_ALWAYS_ON, global = false)
     }
 
-    /** 开关 <-> Settings.Secure：开启写 1，关闭写 0 */
-    private fun bindSecureSwitch(key: String) {
+    /** 开关 <-> Settings：开启写 1，关闭写 0 */
+    private fun bindSwitch(key: String, global: Boolean) {
         val pref = findPreference<TwoStatePreference>(key) ?: return
         pref.isPersistent = false
         pref.setOnPreferenceChangeListener { changed, newValue ->
             val value = newValue as? Boolean ?: false
             val label = labelOf(changed, key)
             try {
-                val ok = Settings.Secure.putInt(
-                    appContext.contentResolver,
-                    key,
-                    if (value) 1 else 0,
-                )
+                val ok = writeSetting(key, global, if (value) 1 else 0)
                 if (ok) {
                     toast(
                         appContext.getString(
@@ -68,7 +65,7 @@ class SecurityFragment : BasePreferenceFragment() {
                 toast(appContext.getString(R.string.pref_switch_failed, label))
                 false
             } catch (e: Exception) {
-                Log.e(TAG, "write Settings.Secure $key failed", e)
+                Log.e(TAG, "write ${namespaceOf(global)} $key failed", e)
                 toast(
                     appContext.getString(
                         R.string.pref_switch_failed_reason,
@@ -81,16 +78,33 @@ class SecurityFragment : BasePreferenceFragment() {
         }
     }
 
-    private fun syncSecureSwitch(key: String) {
+    private fun syncSwitch(key: String, global: Boolean) {
         val pref = findPreference<TwoStatePreference>(key) ?: return
         val fallback = defaultOf(key)
         pref.isChecked = try {
-            Settings.Secure.getInt(appContext.contentResolver, key, fallback) == 1
+            readSetting(key, global, fallback) == 1
         } catch (e: Exception) {
-            Log.e(TAG, "read Settings.Secure $key failed", e)
+            Log.e(TAG, "read ${namespaceOf(global)} $key failed", e)
             fallback == 1
         }
     }
+
+    private fun writeSetting(key: String, global: Boolean, value: Int): Boolean =
+        if (global) {
+            Settings.Global.putInt(appContext.contentResolver, key, value)
+        } else {
+            Settings.Secure.putInt(appContext.contentResolver, key, value)
+        }
+
+    private fun readSetting(key: String, global: Boolean, fallback: Int): Int =
+        if (global) {
+            Settings.Global.getInt(appContext.contentResolver, key, fallback)
+        } else {
+            Settings.Secure.getInt(appContext.contentResolver, key, fallback)
+        }
+
+    private fun namespaceOf(global: Boolean): String =
+        if (global) "Settings.Global" else "Settings.Secure"
 
     /** 系统默认值：doze_enabled 默认开，doze_always_on 默认关 */
     private fun defaultOf(key: String): Int = when (key) {
@@ -118,7 +132,8 @@ class SecurityFragment : BasePreferenceFragment() {
 
         /** Settings.Secure.DOZE_ALWAYS_ON */
         const val KEY_DOZE_ALWAYS_ON = "doze_always_on"
-        
+
+        /** Settings.Global.setup_stop */
         const val KEY_SETUP_STOP = "setup_stop"
     }
 }

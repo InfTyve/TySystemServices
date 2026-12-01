@@ -16,6 +16,7 @@
         android:summary="@string/security_doze_always_on_summary"
         android:defaultValue="false" />
     
+    <!-- Settings.Global.setup_stop，开 = 1，关 = 0 -->
     <com.android.ty.systemservices.compose.ui.preference.ComposeSwitchPreference
         android:key="setup_stop"
         android:title="@string/stop_title"
