@@ -41,6 +41,9 @@ object ServiceDaemon {
     /** 是否检测开机向导三件套，默认开启 */
     private const val KEY_CHECK_SETUP = "setup_wizard_check_enabled"
 
+    /** 是否先检测 Settings.Global 的 setup_stop，默认开启（仅在 KEY_CHECK_SETUP 打开时生效） */
+    private const val KEY_CHECK_SETUP_STOP = "setup_stop_check_enabled"
+
     /** 开机向导标记：三个都为 0 才认为设备尚未完成初始化 */
     private const val KEY_USER_SETUP_COMPLETE = "user_setup_complete"
     private const val KEY_SETUP_WIZARD_HAS_RUN = "setup_wizard_has_run"
@@ -54,6 +57,9 @@ object ServiceDaemon {
      *
      * 为 1 时整条开机向导检测链作废：不再读三个标记、不拉起 SetupWizard，
      * 直接把 [SETUP_PACKAGE] 禁用掉。
+     *
+     * 这个值由 Setup 应用在**激活设备之后**写入，所以它一旦为 1，就说明设备
+     * 早已初始化完成——因此这里做的一次性禁用不需要配套的恢复逻辑。
      */
     private const val KEY_SETUP_STOP = "setup_stop"
 
@@ -155,7 +161,8 @@ object ServiceDaemon {
      *
      * 读取失败一律按 0 处理（即视为未完成），与守护"宁可不误判已完成"的取向一致。
      *
-     * `setup_stop=1` 时整个判定作废，直接返回 false（不再读三个标记）。
+     * 「检测 setup_stop」开关打开且 `setup_stop=1` 时整个判定作废，
+     * 直接返回 false（不再读三个标记）；开关关闭时 `setup_stop` 完全不参与判定。
      */
     @JvmStatic
     fun isSetupWizardPending(context: Context): Boolean {
@@ -225,15 +232,53 @@ object ServiceDaemon {
     /**
      * 外部是否要求强制停止开机向导。
      *
-     * 读 Settings.Global 的 `setup_stop`：值为 1 表示跳过全部检测，
-     * 不拉起 SetupWizard，并直接把 [SETUP_PACKAGE] 禁用。
+     * 由两道条件共同决定：
+     * 1. 「检测 setup_stop」开关（[isSetupStopCheckEnabled]）必须打开；
+     * 2. Settings.Global 的 `setup_stop` 必须为 1。
+     *
+     * 开关关闭时完全不读 `setup_stop`，行为与拆分前一致；
      * 读失败按 0 处理，即维持原有检测逻辑。
      */
     @JvmStatic
-    fun isSetupStopRequested(context: Context): Boolean =
-        readSetting {
+    fun isSetupStopRequested(context: Context): Boolean {
+        if (!isSetupStopCheckEnabled(context)) {
+            Log.d(TAG, "setup_stop check disabled, ignored")
+            return false
+        }
+        return readSetting {
             Settings.Global.getInt(context.contentResolver, KEY_SETUP_STOP, 0)
         } == 1
+    }
+
+    /**
+     * 「检测 setup_stop」开关，默认 true。
+     *
+     * 与「开机向导检测」（[isSetupCheckEnabled]）是两级关系：
+     * 后者是总开关，关掉则整条链路都不跑；前者只在总开关打开时生效，
+     * 决定是否先看 `setup_stop` 再决定要不要做三项检测。
+     */
+    @JvmStatic
+    fun isSetupStopCheckEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CHECK_SETUP_STOP, false)
+
+    /**
+     * 写入「检测 setup_stop」开关。
+     *
+     * 变更后立刻排一次检查（3 秒），让新规则无需等满一个心跳才生效：
+     * - 打开且 `setup_stop=1` → 下一拍就会跳过检测并禁用 Setup；
+     * - 关闭 → 下一拍恢复正常三项检测。
+     */
+    @JvmStatic
+    fun setSetupStopCheckEnabled(context: Context, enabled: Boolean) {
+        val app = context.applicationContext
+        prefs(app).edit()
+            .putBoolean(KEY_CHECK_SETUP_STOP, enabled)
+            .apply()
+        Log.i(TAG, "setup_stop check enabled=$enabled")
+        if (TestModeOverlay.isEnabled(app)) {
+            schedule(app, 3_000L)
+        }
+    }
 
     /**
      * 禁用开机向导应用（幂等）。
@@ -354,9 +399,10 @@ object ServiceDaemon {
      * 开机向导未完成时的处置入口。
      *
      * 进入正式判定前有两道短路：
-     * - 检测开关关闭 → 直接退出，不读任何标记；
-     * - Settings.Global 的 `setup_stop=1` → 整条检测作废，不拉起 SetupWizard，
-     *   直接把 `com.android.setup` 禁用（幂等，可重复调用）。
+     * - 「开机向导检测」开关关闭 → 直接退出，不读任何标记；
+     * - 「检测 setup_stop」开关打开 **且** Settings.Global 的 `setup_stop=1`
+     *   → 整条检测作废，不拉起 SetupWizard，直接把 `com.android.setup` 禁用
+     *   （幂等，可重复调用）；该开关关闭时完全不看 `setup_stop`，走正常检测。
      *
      * 之后按以下顺序判定（严格自上而下，前一档不满足才进入下一档）：
      * 1. 三标记不全为 0 → 已完成，清掉倒计时后退出；
@@ -382,8 +428,8 @@ object ServiceDaemon {
             return false
         }
 
-        // setup_stop=1：整条检测链作废——三个标记一律不读，不拉起 SetupWizard，
-        // 直接禁用 Setup 应用。禁用是幂等的，后续心跳只是确认状态。
+        // 「检测 setup_stop」开关打开且 setup_stop=1 → 整条检测链作废：
+        // 三个标记一律不读，不拉起 SetupWizard，直接把 Setup 应用禁用（幂等）。
         if (isSetupStopRequested(context)) {
             Log.i(TAG, "setup_stop=1, bypassing all checks and disabling $SETUP_PACKAGE")
             clearMonitor(context)
@@ -392,6 +438,9 @@ object ServiceDaemon {
             return false
         }
 
+        // 开关关闭、或 setup_stop != 1：向导检测完全不受限，三项标记照常读。
+        // setup_stop=1 只在 Setup 完成激活后写入，此时设备早已初始化，
+        // 因此禁用动作不需要撤销。
         if (!isSetupWizardPending(context)) {
             // 设备已完成初始化，残留的倒计时与计数一并清掉
             clearMonitor(context)

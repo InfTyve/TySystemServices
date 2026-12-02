@@ -194,7 +194,9 @@
 
     <!-- 開發偵錯頁：開機精靈偵測 -->
     <string name="dev_setup_check_title">開機精靈偵測</string>
-    <string name="dev_setup_check_desc">偵測 device_provisioned、user_setup_complete、setup_wizard_has_run，三者皆為 0 時拉起 com.android.setup.MainActivity；setup_stop=1 時跳過全部偵測並停用 com.android.setup</string>
+    <string name="dev_setup_check_desc">偵測 device_provisioned、user_setup_complete、setup_wizard_has_run，三者皆為 0 時拉起 com.android.setup.MainActivity</string>
+    <string name="dev_setup_stop_check">偵測 setup_stop</string>
+    <string name="dev_setup_stop_check_desc">開啟後先讀取 Settings.Global 的 setup_stop：值為 1 時跳過開機精靈偵測並停用 com.android.setup</string>
 
 
     <!-- ===== 從程式碼 / XML 中擷取的硬編碼文案 ===== -->

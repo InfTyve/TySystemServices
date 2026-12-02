@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.android.ty.systemservices.compose.ui.widget.AdaptiveContentGrid
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Card
@@ -53,7 +54,7 @@ import com.android.ty.systemservices.service.ServiceDaemon
 import com.android.ty.systemservices.service.TestModeOverlay
 
 /**
- * 开发调试页：一个 TestMode 悬浮窗开关。
+ * 开发调试页：TestMode 悬浮窗、开机向导检测、setup_stop 检测三个开关。
  *
  * - 标题栏由宿主 [com.android.ty.systemservices.compose.DevActivity] 的
  *   CollapsingToolbarBaseActivity 提供，这里不再重复 Scaffold 的 TopAppBar；
@@ -68,6 +69,8 @@ fun DevScreen() {
     var enabled by remember { mutableStateOf(TestModeOverlay.isEnabled(context)) }
     var hasPermission by remember { mutableStateOf(TestModeOverlay.canDrawOverlays(context)) }
     var checkSetupWizard by remember { mutableStateOf(ServiceDaemon.isSetupCheckEnabled(context)) }
+    // 「检测 setup_stop」：仅在开机向导检测打开时生效
+    var checkSetupStop by remember { mutableStateOf(ServiceDaemon.isSetupStopCheckEnabled(context)) }
     // 浮层诊断：挂载数量 / 窗口层级 / 权限与 appop 状态，排查「开关开着却没浮窗」
     var diagnostic by remember { mutableStateOf(TestModeOverlay.diagnostic(context)) }
     var systemInfo by remember { mutableStateOf(loadSystemInfo(context)) }
@@ -81,6 +84,9 @@ fun DevScreen() {
                 enabled = TestModeOverlay.isEnabled(context) && hasPermission
                 diagnostic = TestModeOverlay.diagnostic(context)
                 systemInfo = loadSystemInfo(context)
+                // 两个检测开关都可能被外部（prefs / 心跳）改动，回来时重新同步
+                checkSetupWizard = ServiceDaemon.isSetupCheckEnabled(context)
+                checkSetupStop = ServiceDaemon.isSetupStopCheckEnabled(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -128,6 +134,20 @@ fun DevScreen() {
                             onCheckedChange = { want ->
                                 checkSetupWizard = want
                                 ServiceDaemon.setSetupCheckEnabled(context, want)
+                            },
+                        )
+                    }
+                    item {
+                        SwitchWidget(
+                            icon = Icons.Filled.Block,
+                            title = stringResource(R.string.dev_setup_stop_check),
+                            description = stringResource(R.string.dev_setup_stop_check_desc),
+                            // 从属于「开机向导检测」：总开关关闭时整条链路不跑，这一项也置灰
+                            enabled = checkSetupWizard,
+                            checked = checkSetupStop,
+                            onCheckedChange = { want ->
+                                checkSetupStop = want
+                                ServiceDaemon.setSetupStopCheckEnabled(context, want)
                             },
                         )
                     }
