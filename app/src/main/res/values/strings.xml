@@ -372,4 +372,20 @@
     <string name="about_info_summary">System Developer</string>
     <string name="stop_title">Stop Setup</string>
     <string name="stop_summary">Stop Setup App</string>
+
+    <!-- 应用日志 -->
+    <string name="log_title">Application log</string>
+    <string name="log_tab_runtime">Runtime</string>
+    <string name="log_tab_crash">Crashes</string>
+    <string name="log_action_refresh">Refresh</string>
+    <string name="log_action_copy">Copy all</string>
+    <string name="log_action_share">Share</string>
+    <string name="log_action_clear">Clear crash records</string>
+    <string name="log_auto_refresh">Auto</string>
+    <string name="log_copied">Log copied to clipboard</string>
+    <string name="log_cleared">Crash records cleared</string>
+    <string name="log_empty_runtime">No log entries yet</string>
+    <string name="log_empty_crash">No crash records</string>
+    <string name="dev_log_title">Application log</string>
+    <string name="dev_log_desc">Runtime logcat and uncaught exception stack traces, copyable</string>
 </resources>

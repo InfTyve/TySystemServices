@@ -316,4 +316,20 @@
     <string name="title_activity_about2">关于</string>
     <string name="stop_title">停止引导</string>
     <string name="stop_summary">停止引导应用</string>
+
+    <!-- 应用日志 -->
+    <string name="log_title">应用日志</string>
+    <string name="log_tab_runtime">运行日志</string>
+    <string name="log_tab_crash">崩溃记录</string>
+    <string name="log_action_refresh">刷新</string>
+    <string name="log_action_copy">复制全部</string>
+    <string name="log_action_share">分享</string>
+    <string name="log_action_clear">清空崩溃记录</string>
+    <string name="log_auto_refresh">自动</string>
+    <string name="log_copied">日志已复制到剪贴板</string>
+    <string name="log_cleared">崩溃记录已清空</string>
+    <string name="log_empty_runtime">暂无日志</string>
+    <string name="log_empty_crash">没有崩溃记录</string>
+    <string name="dev_log_title">应用日志</string>
+    <string name="dev_log_desc">运行期 logcat 与未捕获异常堆栈，可复制</string>
 </resources>

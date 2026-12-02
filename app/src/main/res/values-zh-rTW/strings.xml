@@ -344,4 +344,20 @@
     <string name="about_info_summary">系統開發者</string>
     <string name="stop_title">停用導引</string>
     <string name="stop_summary">停用導引應用</string>
+
+    <!-- 應用程式日誌 -->
+    <string name="log_title">應用程式日誌</string>
+    <string name="log_tab_runtime">執行日誌</string>
+    <string name="log_tab_crash">當機紀錄</string>
+    <string name="log_action_refresh">重新整理</string>
+    <string name="log_action_copy">複製全部</string>
+    <string name="log_action_share">分享</string>
+    <string name="log_action_clear">清除當機紀錄</string>
+    <string name="log_auto_refresh">自動</string>
+    <string name="log_copied">日誌已複製到剪貼簿</string>
+    <string name="log_cleared">當機紀錄已清除</string>
+    <string name="log_empty_runtime">尚無日誌</string>
+    <string name="log_empty_crash">沒有當機紀錄</string>
+    <string name="dev_log_title">應用程式日誌</string>
+    <string name="dev_log_desc">執行期 logcat 與未攔截例外堆疊，可複製</string>
 </resources>
