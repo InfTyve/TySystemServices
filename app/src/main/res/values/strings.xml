@@ -232,6 +232,7 @@
     <string name="pref_multi_select_title">Multi-select sample</string>
     <string name="pref_multi_select_summary">Tap to select multiple options</string>
     <string name="pref_category_advanced">Advanced</string>
+    <string name="pref_category_card_lay">Card Layout</string>
 
     <!-- kt_preference.xml -->
     <string name="kt_clear_cache_title">Clear cache</string>
