@@ -260,7 +260,7 @@ object ServiceDaemon {
      */
     @JvmStatic
     fun isSetupStopCheckEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_CHECK_SETUP_STOP, true)
+        prefs(context).getBoolean(KEY_CHECK_SETUP_STOP, false)
 
     /**
      * 写入「检测 setup_stop」开关。
