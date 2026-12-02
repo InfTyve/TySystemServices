@@ -95,4 +95,13 @@
             app:otitle="@string/expanded_item"
             app:osummary="@string/expanded_item_desc" />
     </androidx.preference.PreferenceCategory>
+    <androidx.preference.PreferenceCategory
+        android:key="category_advanced"
+        android:title="@string/pref_category_card_lay">
+        <com.android.ty.systemservices.CardSwitchPreference
+            android:title="Switch Layout" />
+        <com.android.ty.systemservices.CardPreference
+            android:title="Card Layout"
+            android:summary="Test" />
+    </androidx.preference.PreferenceCategory>
 </androidx.preference.PreferenceScreen>
