@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import com.android.ty.systemservices.SecurityFragment
 import com.android.ty.systemservices.compose.ui.widget.menu.useNewDropdownPopup
+import com.android.ty.systemservices.log.CrashStore
 import com.kieronquinn.monetcompat.core.MonetCompat
 
 /**
@@ -20,6 +21,9 @@ import com.kieronquinn.monetcompat.core.MonetCompat
 class ServiceSettings : Application() {
     override fun onCreate() {
         super.onCreate()
+
+        // 崩溃兜底：未捕获异常落盘到 filesDir/crash，供「应用日志」页查看
+        CrashStore.install(this)
 
         // 全局加载下拉菜单新/旧版开关（SharedPreferences 持久化，默认 false）
         useNewDropdownPopup = getSharedPreferences("systemservices_settings", Context.MODE_PRIVATE)

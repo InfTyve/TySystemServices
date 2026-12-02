@@ -41,6 +41,11 @@
     <!-- 开机后重放 disable 标志 -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- 应用内日志页读取本进程 logcat，signature|privileged，平台签名自动授予 -->
+    <uses-permission
+        android:name="android.permission.READ_LOGS"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- enablePackage() 动态启用组件时需要，原清单漏声明 -->
     <uses-permission
         android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"
@@ -162,6 +167,9 @@
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.development" />
             <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="debug_misc_category" />
+            <meta-data
                 android:name="com.android.settings.title"
                 android:resource="@string/app_title" />
             <meta-data
@@ -217,6 +225,10 @@
             android:exported="false" />
         <activity
             android:name=".compose.DevActivity"
+            android:exported="false"
+            android:theme="@style/Open.MigPreference" />
+        <activity
+            android:name=".LogActivity"
             android:exported="false"
             android:theme="@style/Open.MigPreference" />
         <activity

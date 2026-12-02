@@ -1,6 +1,7 @@
 package com.android.ty.systemservices.compose.ui.screen
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -21,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.android.ty.systemservices.compose.ui.widget.AdaptiveContentGrid
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Card
@@ -45,9 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.android.ty.systemservices.LogActivity
 import com.android.ty.systemservices.R
 import com.android.ty.systemservices.compose.ui.theme.CornerRadius
 import com.android.ty.systemservices.compose.ui.widget.InfoTipCard
+import com.android.ty.systemservices.compose.ui.widget.NavigationItemWidget
 import com.android.ty.systemservices.compose.ui.widget.SegmentedColumn
 import com.android.ty.systemservices.compose.ui.widget.SwitchWidget
 import com.android.ty.systemservices.service.ServiceDaemon
@@ -142,12 +146,21 @@ fun DevScreen() {
                             icon = Icons.Filled.Block,
                             title = stringResource(R.string.dev_setup_stop_check),
                             description = stringResource(R.string.dev_setup_stop_check_desc),
-                            // 从属于「开机向导检测」：总开关关闭时整条链路不跑，这一项也置灰
-                            enabled = checkSetupWizard,
+                            // 独立开关：优先于「开机向导检测」判定，后者关闭时这一项照样生效
                             checked = checkSetupStop,
                             onCheckedChange = { want ->
                                 checkSetupStop = want
                                 ServiceDaemon.setSetupStopCheckEnabled(context, want)
+                            },
+                        )
+                    }
+                    item {
+                        NavigationItemWidget(
+                            icon = Icons.Filled.BugReport,
+                            title = stringResource(R.string.dev_log_title),
+                            description = stringResource(R.string.dev_log_desc),
+                            onClick = {
+                                context.startActivity(Intent(context, LogActivity::class.java))
                             },
                         )
                     }
@@ -158,7 +171,7 @@ fun DevScreen() {
                     item {
                         SystemInfoCard(info = systemInfo, diagnostic = diagnostic)
                     }
-                
+
                 }
             }
         }

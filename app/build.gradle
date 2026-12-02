@@ -106,7 +106,7 @@ dependencies {
     compileOnly project(':hidden-api')
     implementation libs.refine.runtime
     debugImplementation("androidx.compose.ui:ui-tooling")
-    compileOnly fileTree(dir: 'libs', include: '*.jar')
+    compileOnly fileTree(dir: '../libs', include: '*.jar')
     debugImplementation libs.ui.test.manifest
     //implementation files('libs/framework.jar')
 }

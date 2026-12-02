@@ -41,7 +41,7 @@ object ServiceDaemon {
     /** 是否检测开机向导三件套，默认开启 */
     private const val KEY_CHECK_SETUP = "setup_wizard_check_enabled"
 
-    /** 是否先检测 Settings.Global 的 setup_stop，默认开启（仅在 KEY_CHECK_SETUP 打开时生效） */
+    /** 是否检测 Settings.Global 的 setup_stop，默认开启（独立开关，不受「开机向导检测」影响） */
     private const val KEY_CHECK_SETUP_STOP = "setup_stop_check_enabled"
 
     /** 开机向导标记：三个都为 0 才认为设备尚未完成初始化 */
@@ -253,9 +253,10 @@ object ServiceDaemon {
     /**
      * 「检测 setup_stop」开关，默认 true。
      *
-     * 与「开机向导检测」（[isSetupCheckEnabled]）是两级关系：
-     * 后者是总开关，关掉则整条链路都不跑；前者只在总开关打开时生效，
-     * 决定是否先看 `setup_stop` 再决定要不要做三项检测。
+     * 与「开机向导检测」（[isSetupCheckEnabled]）**互相独立**：
+     * - 本开关只管 `setup_stop` 这一项，打开时 `setup_stop=1` 就禁用 Setup 应用；
+     * - 总开关关闭时本开关仍然生效（优先级更高），只有总开关「不碰向导」的
+     *   静默效果在 `setup_stop != 1` 时才体现。
      */
     @JvmStatic
     fun isSetupStopCheckEnabled(context: Context): Boolean =
@@ -398,11 +399,11 @@ object ServiceDaemon {
     /**
      * 开机向导未完成时的处置入口。
      *
-     * 进入正式判定前有两道短路：
-     * - 「开机向导检测」开关关闭 → 直接退出，不读任何标记；
-     * - 「检测 setup_stop」开关打开 **且** Settings.Global 的 `setup_stop=1`
-     *   → 整条检测作废，不拉起 SetupWizard，直接把 `com.android.setup` 禁用
-     *   （幂等，可重复调用）；该开关关闭时完全不看 `setup_stop`，走正常检测。
+     * 进入正式判定前有两道短路，**顺序不可调换**：
+     * 1. 「检测 setup_stop」开关打开 **且** Settings.Global 的 `setup_stop=1`
+     *    → 整条检测作废，不拉起 SetupWizard，直接把 `com.android.setup` 禁用
+     *    （幂等，可重复调用）。这一档**不受**下面的总开关约束；
+     * 2. 「开机向导检测」开关关闭 → 直接退出，不读任何标记、不禁用任何应用。
      *
      * 之后按以下顺序判定（严格自上而下，前一档不满足才进入下一档）：
      * 1. 三标记不全为 0 → 已完成，清掉倒计时后退出；
@@ -421,15 +422,10 @@ object ServiceDaemon {
      */
     @JvmStatic
     fun launchSetupWizardIfNeeded(context: Context): Boolean {
-        if (!isSetupCheckEnabled(context)) {
-            // 检测开关关闭：不做任何判定，顺手清掉可能残留的倒计时与计数
-            clearMonitor(context)
-            resetRebootState(context)
-            return false
-        }
-
-        // 「检测 setup_stop」开关打开且 setup_stop=1 → 整条检测链作废：
-        // 三个标记一律不读，不拉起 SetupWizard，直接把 Setup 应用禁用（幂等）。
+        // 「检测 setup_stop」是独立开关，不受「开机向导检测」总开关约束：
+        // 打开且 setup_stop=1 → 整条检测链作废，三个标记一律不读，
+        // 不拉起 SetupWizard，直接把 Setup 应用禁用（幂等）。
+        // setup_stop=1 只在 Setup 完成激活后写入，此时设备早已初始化，禁用无需撤销。
         if (isSetupStopRequested(context)) {
             Log.i(TAG, "setup_stop=1, bypassing all checks and disabling $SETUP_PACKAGE")
             clearMonitor(context)
@@ -438,9 +434,13 @@ object ServiceDaemon {
             return false
         }
 
-        // 开关关闭、或 setup_stop != 1：向导检测完全不受限，三项标记照常读。
-        // setup_stop=1 只在 Setup 完成激活后写入，此时设备早已初始化，
-        // 因此禁用动作不需要撤销。
+        if (!isSetupCheckEnabled(context)) {
+            // 检测开关关闭：不做任何判定，顺手清掉可能残留的倒计时与计数
+            clearMonitor(context)
+            resetRebootState(context)
+            return false
+        }
+
         if (!isSetupWizardPending(context)) {
             // 设备已完成初始化，残留的倒计时与计数一并清掉
             clearMonitor(context)

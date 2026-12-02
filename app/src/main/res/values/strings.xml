@@ -197,9 +197,9 @@
 
     <!-- Developer page: setup wizard check -->
     <string name="dev_setup_check_title">Setup wizard check</string>
-    <string name="dev_setup_check_desc">Checks device_provisioned, user_setup_complete and setup_wizard_has_run; launches com.android.setup.MainActivity when all are 0</string>
+    <string name="dev_setup_check_desc">Checks device_provisioned, user_setup_complete and setup_wizard_has_run; launches com.android.setup.MainActivity when all are 0. When off, only the setup_stop switch still applies</string>
     <string name="dev_setup_stop_check">Respect setup_stop</string>
-    <string name="dev_setup_stop_check_desc">When on, read Settings.Global setup_stop first: if it is 1, skip the setup wizard check and disable com.android.setup</string>
+    <string name="dev_setup_stop_check_desc">When on, read Settings.Global setup_stop first: if it is 1, skip the setup wizard check and disable com.android.setup. Independent of the setup wizard check above; it still runs when that switch is off</string>
 
     <!-- Developer page: system info panel -->
     <string name="dev_system_info_title" translatable="false">System info</string>
@@ -232,6 +232,7 @@
     <string name="pref_multi_select_title">Multi-select sample</string>
     <string name="pref_multi_select_summary">Tap to select multiple options</string>
     <string name="pref_category_advanced">Advanced</string>
+    <string name="pref_category_card_lay">Card Layout</string>
 
     <!-- kt_preference.xml -->
     <string name="kt_clear_cache_title">Clear cache</string>
@@ -371,4 +372,20 @@
     <string name="about_info_summary">System Developer</string>
     <string name="stop_title">Stop Setup</string>
     <string name="stop_summary">Stop Setup App</string>
+
+    <!-- 应用日志 -->
+    <string name="log_title">Application log</string>
+    <string name="log_tab_runtime">Runtime</string>
+    <string name="log_tab_crash">Crashes</string>
+    <string name="log_action_refresh">Refresh</string>
+    <string name="log_action_copy">Copy all</string>
+    <string name="log_action_share">Share</string>
+    <string name="log_action_clear">Clear crash records</string>
+    <string name="log_auto_refresh">Auto</string>
+    <string name="log_copied">Log copied to clipboard</string>
+    <string name="log_cleared">Crash records cleared</string>
+    <string name="log_empty_runtime">No log entries yet</string>
+    <string name="log_empty_crash">No crash records</string>
+    <string name="dev_log_title">Application log</string>
+    <string name="dev_log_desc">Runtime logcat and uncaught exception stack traces, copyable</string>
 </resources>
