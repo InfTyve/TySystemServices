@@ -3,6 +3,7 @@ package com.android.ty.systemservices.service
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import com.android.ty.systemservices.SecurityFragment
 import com.android.ty.systemservices.compose.ui.widget.menu.useNewDropdownPopup
 import com.kieronquinn.monetcompat.core.MonetCompat
 
@@ -29,6 +30,9 @@ class ServiceSettings : Application() {
 
         // TestMode 悬浮窗：按持久化状态恢复（重启应用后开关仍然有效）
         TestModeOverlay.restore(this)
+
+        // 三个安全开关在 Global / Secure 间对齐一次：shell 在应用未运行时改的 Global 值在这里补齐到 Secure
+        SecurityFragment.syncAll(this)
 
         // 开关开启时确保守护服务在跑（进程被拉起后自动续上闹钟）
         ServiceDaemon.start(this)
