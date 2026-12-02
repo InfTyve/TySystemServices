@@ -142,8 +142,7 @@ fun DevScreen() {
                             icon = Icons.Filled.Block,
                             title = stringResource(R.string.dev_setup_stop_check),
                             description = stringResource(R.string.dev_setup_stop_check_desc),
-                            // 从属于「开机向导检测」：总开关关闭时整条链路不跑，这一项也置灰
-                            enabled = checkSetupWizard,
+                            // 独立开关：优先于「开机向导检测」判定，后者关闭时这一项照样生效
                             checked = checkSetupStop,
                             onCheckedChange = { want ->
                                 checkSetupStop = want
