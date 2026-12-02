@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 卡片分段圆角：与原先 card_style_* drawable 的 16dp 保持一致 -->
+    <dimen name="card_corner_radius">16dp</dimen>
+    <!-- 卡片描边，原 drawable 为 1dp #e0e0e0 -->
+    <dimen name="card_stroke_width">1dp</dimen>
+</resources>
