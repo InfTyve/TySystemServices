@@ -15,6 +15,7 @@ import androidx.preference.TwoStatePreference;
 import com.android.ty.systemservices.Overlay.OverlayActivity;
 import com.android.ty.systemservices.compose.MingActivity;
 import com.android.ty.systemservices.service.StatusBarController;
+import com.android.ty.systemservices.compose.ui.util.DeviceUtils;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
     private static final String TAG = "SettingsFragment";
@@ -36,7 +37,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        setPreferencesFromResource(R.xml.settings_preferences, rootKey);
+        if (DeviceUtils.SupportService) {
+            setPreferencesFromResource(R.xml.settings_preferences, rootKey);
+        } else {
+            setPreferencesFromResource(R.xml.settings_preferences_old, rootKey);
+        }
         appContext = requireContext().getApplicationContext();
 
         Preference enableSetup = findPreference("enable_setup");
