@@ -374,6 +374,22 @@
     <string name="stop_summary">Stop Setup App</string>
 
     <!-- 应用日志 -->
+    <string name="log_tab_system">System</string>
+    <string name="log_empty_system">No system log entries</string>
+    <string name="log_capture_title">Log capture</string>
+    <string name="log_capture_on">On</string>
+    <string name="log_capture_off_hint">Log capture is off, so nothing is collected. Turn it on in Developer options.</string>
+    <string name="log_action_clear_files">Clear log files</string>
+    <string name="log_storage_title">Log files</string>
+    <string name="log_storage_empty">No log files</string>
+    <string name="log_storage_value">%1$d files · %2$s</string>
+    <string name="log_files_cleared">Cleared %1$d log files</string>
+    <string name="log_user_title">Log storage</string>
+    <string name="log_user_hint">Log files stay on this device only. Clearing them frees space and does not affect the app.</string>
+    <string name="dev_log_capture_title">Capture logs</string>
+    <string name="dev_log_capture_desc">When off, runtime logs are no longer read. Crash records are still saved.</string>
+    <string name="dev_log_clean_title">Log storage</string>
+    <string name="dev_log_clean_desc">Check how much space log files use and clear them</string>
     <string name="log_title">Application log</string>
     <string name="log_tab_runtime">Runtime</string>
     <string name="log_tab_crash">Crashes</string>

@@ -346,6 +346,22 @@
     <string name="stop_summary">停用導引應用</string>
 
     <!-- 應用程式日誌 -->
+    <string name="log_tab_system">系統日誌</string>
+    <string name="log_empty_system">尚無系統日誌</string>
+    <string name="log_capture_title">日誌取得</string>
+    <string name="log_capture_on">已開啟</string>
+    <string name="log_capture_off_hint">日誌取得已關閉，目前不收集任何日誌。可在開發人員選項裡開啟。</string>
+    <string name="log_action_clear_files">清理日誌檔案</string>
+    <string name="log_storage_title">日誌檔案</string>
+    <string name="log_storage_empty">尚無日誌檔案</string>
+    <string name="log_storage_value">%1$d 個檔案 · %2$s</string>
+    <string name="log_files_cleared">已清理 %1$d 個日誌檔案</string>
+    <string name="log_user_title">日誌儲存</string>
+    <string name="log_user_hint">日誌檔案只保存在本機，清理後不會影響應用程式正常使用。</string>
+    <string name="dev_log_capture_title">日誌取得</string>
+    <string name="dev_log_capture_desc">關閉後不再讀取執行日誌；當機紀錄仍會保存。</string>
+    <string name="dev_log_clean_title">日誌儲存</string>
+    <string name="dev_log_clean_desc">查看日誌檔案佔用並清理</string>
     <string name="log_title">應用程式日誌</string>
     <string name="log_tab_runtime">執行日誌</string>
     <string name="log_tab_crash">當機紀錄</string>

@@ -59,6 +59,9 @@ class ComposePreference @JvmOverloads constructor(
         }
     }
 
+    /** 是否在行尾显示「进入下一页」箭头；清理类条目点击就地生效，可以关掉 */
+    protected open fun shouldShowArrow(): Boolean = true
+
     /**
      * 自动检测卡片位置：根据在父 PreferenceGroup 中的索引和相邻 PreferenceCategory 边界推断。
      * - 前一个是 PreferenceCategory 或首位 → 分组首张
@@ -115,7 +118,7 @@ class ComposePreference @JvmOverloads constructor(
                         enabled = isEnabled,
                         onClick = { performClick() },
                         trailingContent = {
-                            if (isEnabled) {
+                            if (isEnabled && shouldShowArrow()) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                     contentDescription = null,

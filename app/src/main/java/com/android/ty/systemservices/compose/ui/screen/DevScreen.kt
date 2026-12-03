@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,6 +49,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.android.ty.systemservices.LogActivity
+import com.android.ty.systemservices.LogUserActivity
 import com.android.ty.systemservices.R
 import com.android.ty.systemservices.compose.ui.theme.CornerRadius
 import com.android.ty.systemservices.compose.ui.widget.InfoTipCard
@@ -56,6 +58,7 @@ import com.android.ty.systemservices.compose.ui.widget.SegmentedColumn
 import com.android.ty.systemservices.compose.ui.widget.SwitchWidget
 import com.android.ty.systemservices.service.ServiceDaemon
 import com.android.ty.systemservices.service.TestModeOverlay
+import com.android.ty.systemservices.log.LogSettings
 
 /**
  * 开发调试页：TestMode 悬浮窗、开机向导检测、setup_stop 检测三个开关。
@@ -78,6 +81,8 @@ fun DevScreen() {
     // 浮层诊断：挂载数量 / 窗口层级 / 权限与 appop 状态，排查「开关开着却没浮窗」
     var diagnostic by remember { mutableStateOf(TestModeOverlay.diagnostic(context)) }
     var systemInfo by remember { mutableStateOf(loadSystemInfo(context)) }
+    // 日志获取开关：关闭后 RuntimeLog 不再读 logcat（崩溃落盘不受影响）
+    var logCapture by remember { mutableStateOf(LogSettings.isCaptureEnabled(context)) }
 
     // 从系统授权页返回时刷新权限与开关状态
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -91,6 +96,7 @@ fun DevScreen() {
                 // 两个检测开关都可能被外部（prefs / 心跳）改动，回来时重新同步
                 checkSetupWizard = ServiceDaemon.isSetupCheckEnabled(context)
                 checkSetupStop = ServiceDaemon.isSetupStopCheckEnabled(context)
+                logCapture = LogSettings.isCaptureEnabled(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -155,12 +161,34 @@ fun DevScreen() {
                         )
                     }
                     item {
+                        SwitchWidget(
+                            icon = Icons.Filled.BugReport,
+                            title = stringResource(R.string.dev_log_capture_title),
+                            description = stringResource(R.string.dev_log_capture_desc),
+                            checked = logCapture,
+                            onCheckedChange = { want ->
+                                logCapture = want
+                                LogSettings.setCaptureEnabled(context, want)
+                            },
+                        )
+                    }
+                    item {
                         NavigationItemWidget(
                             icon = Icons.Filled.BugReport,
                             title = stringResource(R.string.dev_log_title),
                             description = stringResource(R.string.dev_log_desc),
                             onClick = {
                                 context.startActivity(Intent(context, LogActivity::class.java))
+                            },
+                        )
+                    }
+                    item {
+                        NavigationItemWidget(
+                            icon = Icons.Filled.DeleteSweep,
+                            title = stringResource(R.string.dev_log_clean_title),
+                            description = stringResource(R.string.dev_log_clean_desc),
+                            onClick = {
+                                context.startActivity(Intent(context, LogUserActivity::class.java))
                             },
                         )
                     }

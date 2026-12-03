@@ -231,6 +231,10 @@
             android:exported="false"
             android:theme="@style/Open.MigPreference" />
         <activity
+            android:name=".LogUserActivity"
+            android:exported="false"
+            android:theme="@style/Open.MigPreference" />
+        <activity
             android:name=".compose.ContributorsActivity"
             android:exported="true"
             android:theme="@style/Open.MigPreference" />

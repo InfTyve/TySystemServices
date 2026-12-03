@@ -41,6 +41,11 @@
                 android:layout_width="match_parent"
                 android:text="OpenDevActivity"/>
                 
+        <Button android:id="@+id/dev_log"
+                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:text="OpenLogActivity"/>
+                
         <Switch android:id="@+id/test_back"
                 android:layout_height="wrap_content"
                 android:layout_width="match_parent"
