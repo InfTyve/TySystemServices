@@ -37,7 +37,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        if (DeviceUtils.INSTANCE.SupportService) {
+        if (DeviceUtils.INSTANCE.SupportService()) {
             setPreferencesFromResource(R.xml.settings_preferences, rootKey);
         } else {
             setPreferencesFromResource(R.xml.settings_preferences_old, rootKey);
