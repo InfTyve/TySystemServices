@@ -1,6 +1,8 @@
 <androidx.preference.PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
     <com.android.ty.systemservices.CardPreference
+        android:title="Old"
+    <com.android.ty.systemservices.CardPreference
         android:key="enable_setup"
         android:title="@string/enable_setup"/>
     <com.android.ty.systemservices.CardSwitchPreference
