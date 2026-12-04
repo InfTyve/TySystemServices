@@ -295,7 +295,8 @@ fun LogScreen(modifier: Modifier = Modifier) {
 private fun LogCleanBar(stats: LogCleaner.Stats, onClear: () -> Unit) {
     val context = LocalContext.current
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        // 与正文拉开一层，深色模式下也能看出是独立的底栏
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
         tonalElevation = 0.dp,
     ) {
         Row(

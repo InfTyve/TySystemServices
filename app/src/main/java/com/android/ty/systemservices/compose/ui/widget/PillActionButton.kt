@@ -51,8 +51,9 @@ fun PillActionButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,
-            disabledContainerColor = containerColor.copy(alpha = 0.38f),
-            disabledContentColor = contentColor.copy(alpha = 0.6f),
+            // 禁用态用主题的中性色，避免半透明品牌色叠在深色背景上变成一块"黑按钮"
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 0.dp,
