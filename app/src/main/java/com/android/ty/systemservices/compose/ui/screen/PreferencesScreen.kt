@@ -21,11 +21,13 @@ import com.android.ty.systemservices.compose.ui.widget.AdaptiveContentGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.Settings
@@ -58,6 +60,8 @@ import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.android.ty.systemservices.LogStorageActivity
+import com.android.ty.systemservices.LogUserActivity
 import com.android.ty.systemservices.R
 import com.android.ty.systemservices.compose.DevActivity
 import com.android.ty.systemservices.compose.ui.animation.InteractiveHighlight
@@ -275,6 +279,31 @@ fun PreferencesScreen() {
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 }
+                            },
+                        )
+                    }
+                }
+            }
+
+            item {
+                SegmentedColumn(title = stringResource(R.string.section_logs)) {
+                    item {
+                        NavigationItemWidget(
+                            icon = Icons.Filled.Folder,
+                            title = stringResource(R.string.log_user_title),
+                            description = stringResource(R.string.dev_log_clean_desc),
+                            onClick = {
+                                context.startActivity(Intent(context, LogStorageActivity::class.java))
+                            },
+                        )
+                    }
+                    item {
+                        NavigationItemWidget(
+                            icon = Icons.Filled.BugReport,
+                            title = stringResource(R.string.log_system_title),
+                            description = stringResource(R.string.log_system_desc),
+                            onClick = {
+                                context.startActivity(Intent(context, LogUserActivity::class.java))
                             },
                         )
                     }

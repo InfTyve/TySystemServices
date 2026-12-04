@@ -390,6 +390,10 @@
     <string name="dev_log_capture_desc">When off, runtime logs are no longer read. Crash records are still saved.</string>
     <string name="dev_log_clean_title">Log storage</string>
     <string name="dev_log_clean_desc">Check how much space log files use and clear them</string>
+    <string name="section_logs">Logs</string>
+    <string name="log_system_title">System log</string>
+    <string name="log_system_desc">Copy the whole device log and send it to the developer</string>
+    <string name="log_line_count">%1$d lines</string>
     <string name="log_title">Application log</string>
     <string name="log_tab_runtime">Runtime</string>
     <string name="log_tab_crash">Crashes</string>

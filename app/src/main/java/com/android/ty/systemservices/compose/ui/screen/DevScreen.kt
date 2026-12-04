@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,7 +48,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.android.ty.systemservices.LogActivity
-import com.android.ty.systemservices.LogUserActivity
 import com.android.ty.systemservices.R
 import com.android.ty.systemservices.compose.ui.theme.CornerRadius
 import com.android.ty.systemservices.compose.ui.widget.InfoTipCard
@@ -179,16 +177,6 @@ fun DevScreen() {
                             description = stringResource(R.string.dev_log_desc),
                             onClick = {
                                 context.startActivity(Intent(context, LogActivity::class.java))
-                            },
-                        )
-                    }
-                    item {
-                        NavigationItemWidget(
-                            icon = Icons.Filled.DeleteSweep,
-                            title = stringResource(R.string.dev_log_clean_title),
-                            description = stringResource(R.string.dev_log_clean_desc),
-                            onClick = {
-                                context.startActivity(Intent(context, LogUserActivity::class.java))
                             },
                         )
                     }

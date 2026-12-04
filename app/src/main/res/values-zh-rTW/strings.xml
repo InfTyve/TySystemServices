@@ -362,6 +362,10 @@
     <string name="dev_log_capture_desc">關閉後不再讀取執行日誌；當機紀錄仍會保存。</string>
     <string name="dev_log_clean_title">日誌儲存</string>
     <string name="dev_log_clean_desc">查看日誌檔案佔用並清理</string>
+    <string name="section_logs">日誌</string>
+    <string name="log_system_title">系統日誌</string>
+    <string name="log_system_desc">複製整機日誌給開發者</string>
+    <string name="log_line_count">%1$d 行</string>
     <string name="log_title">應用程式日誌</string>
     <string name="log_tab_runtime">執行日誌</string>
     <string name="log_tab_crash">當機紀錄</string>

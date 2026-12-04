@@ -1,124 +1,205 @@
 package com.android.ty.systemservices
 
-import android.text.format.Formatter
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.android.ty.systemservices.compose.ui.widget.AdaptiveContentGrid
-import com.android.ty.systemservices.compose.ui.widget.BaseWidget
-import com.android.ty.systemservices.compose.ui.widget.InfoTipCard
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.android.ty.systemservices.compose.ui.widget.PillActionButton
-import com.android.ty.systemservices.compose.ui.widget.SegmentedColumn
-import com.android.ty.systemservices.log.LogCleaner
 import com.android.ty.systemservices.log.LogSettings
+import com.android.ty.systemservices.log.RuntimeLog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** 日志正文用等宽字体，时间戳和 tag 才能对齐 */
+private val SystemLogTextStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontSize = 11.sp,
+    lineHeight = 16.sp,
+)
 
 /**
- * 面向使用者的日志页：只看「占了多少、能清多少」，不展示日志正文。
+ * 系统日志页（面向使用者）。
  *
- * 与 [LogScreen] 分开的好处是：排查问题（[LogActivity]）和日常清理（本页）
- * 各自一个入口，清理逻辑都收敛在 [LogCleaner]，两边不会各清一半。
+ * 只展示**整机** logcat（[RuntimeLog.dumpSystem]，不加 `--pid`），不做页签、不显示应用内
+ * 崩溃记录：这一页的用途是让使用者复制一段完整日志发给开发者，所以主按钮就是
+ * 「复制全部」，旁边保留分享。
  *
- * 日志获取开关不在这里——它在开发者页，本页只显示当前状态，避免把
- * 「是否采集」这种开发期设置暴露给普通使用者。
+ * 日志获取开关关闭时（[LogSettings]）不执行任何 logcat 命令，只显示提示。
  */
 @Composable
 fun LogUserScreen() {
     val context = LocalContext.current
-    var stats by remember { mutableStateOf(LogCleaner.stats(context)) }
+    var text by remember { mutableStateOf("") }
     var captureEnabled by remember { mutableStateOf(LogSettings.isCaptureEnabled(context)) }
+    var refreshTick by remember { mutableIntStateOf(0) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    ) { padding ->
-        AdaptiveContentGrid(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .nestedScroll(rememberNestedScrollInteropConnection()),
-        ) {
-            item {
-                InfoTipCard(stringResource(R.string.log_user_hint))
-            }
-
-            item {
-                SegmentedColumn {
-                    item {
-                        BaseWidget(
-                            icon = Icons.Filled.Folder,
-                            title = stringResource(R.string.log_storage_title),
-                            description = if (stats.isEmpty) {
-                                stringResource(R.string.log_storage_empty)
-                            } else {
-                                stringResource(
-                                    R.string.log_storage_value,
-                                    stats.count,
-                                    Formatter.formatFileSize(context, stats.bytes),
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-
-            item {
-                // 采集状态：关闭时提示去哪打开，不在本页直接给开关
-                BaseWidget(
-                    icon = Icons.Filled.BugReport,
-                    title = stringResource(R.string.log_capture_title),
-                    description = stringResource(
-                        if (captureEnabled) R.string.log_capture_on else R.string.log_capture_off_hint
-                    ),
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PillActionButton(
-                        text = stringResource(R.string.log_action_clear_files),
-                        icon = Icons.Filled.DeleteSweep,
-                        enabled = !stats.isEmpty,
-                        onClick = {
-                            val removed = LogCleaner.clearAll(context)
-                            stats = LogCleaner.stats(context)
-                            captureEnabled = LogSettings.isCaptureEnabled(context)
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.log_files_cleared, removed.count),
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        },
-                    )
+    // 从别处返回时重新判断开关，关闭时立即清空已加载内容
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val enabled = LogSettings.isCaptureEnabled(context)
+                if (enabled != captureEnabled) {
+                    captureEnabled = enabled
+                    if (!enabled) text = ""
                 }
             }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(refreshTick, captureEnabled) {
+        if (!captureEnabled) return@LaunchedEffect
+        text = withContext(Dispatchers.IO) { RuntimeLog.dumpSystem(context) }
+    }
+
+    val errorColor = MaterialTheme.colorScheme.error
+    val warningColor = MaterialTheme.colorScheme.tertiary
+    val normalColor = MaterialTheme.colorScheme.onSurface
+    val lineCount = remember(text) { if (text.isBlank()) 0 else text.lines().size }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = { refreshTick++ }) {
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = stringResource(R.string.log_action_refresh),
+                )
+            }
+            IconButton(
+                enabled = text.isNotBlank(),
+                onClick = { share(context, text) },
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Share,
+                    contentDescription = stringResource(R.string.log_action_share),
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.log_line_count, lineCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp),
+            )
+
+            Box(modifier = Modifier.weight(1f))
+
+            // 这页唯一的主动作：复制整段发给开发者
+            PillActionButton(
+                text = stringResource(R.string.log_action_copy),
+                icon = Icons.Filled.ContentCopy,
+                enabled = text.isNotBlank(),
+                onClick = { copyToClipboard(context, text) },
+            )
+        }
+
+        HorizontalDivider()
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                !captureEnabled -> Text(
+                    text = stringResource(R.string.log_capture_off_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 32.dp),
+                )
+
+                text.isBlank() -> Text(
+                    text = stringResource(R.string.log_empty_system),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+
+                else -> {
+                    val lines = remember(text) { text.lines() }
+                    SelectionContainer {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(1.dp),
+                        ) {
+                            items(lines.size) { index ->
+                                val line = lines[index]
+                                Text(
+                                    text = line,
+                                    style = SystemLogTextStyle,
+                                    color = when {
+                                        line.contains(" E ") || line.contains(" F ") -> errorColor
+                                        line.contains(" W ") -> warningColor
+                                        else -> normalColor
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun copyToClipboard(context: Context, text: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.log_system_title), text))
+    Toast.makeText(context, R.string.log_copied, Toast.LENGTH_SHORT).show()
+}
+
+private fun share(context: Context, text: String) {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.log_system_title))
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    runCatching {
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.log_action_share)))
     }
 }
